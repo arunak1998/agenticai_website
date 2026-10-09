@@ -21,7 +21,7 @@ const HERO = {
   projects: {
     badge: '✦ Two agents I built, tested and shipped',
     title: <>Two real <span className="grad">agent projects</span></>,
-    sub: 'An MCP-powered CSV analyst and an AI travel planner. Replay recorded runs, explore the architecture, read the real code and run them yourself.',
+    sub: 'An MCP-powered CSV analyst and an AI travel planner. Replay recorded runs, explore the architecture, learn the design decisions and run them yourself.',
     cta: [['#p-replay', 'Watch a real run →'], ['#p-overview', 'Jump to the project']],
     stats: [['74', 'tests'], ['3', 'recorded runs'], ['1', 'API key needed']],
   },

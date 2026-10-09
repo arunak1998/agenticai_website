@@ -16,7 +16,6 @@ export const PROJECT_NAV = [
   ['p-arch', 'Architecture'],
   ['p-replay', 'Replay a run'],
   ['p-decisions', 'Design decisions'],
-  ['p-code', 'Code'],
   ['p-run', 'Run it'],
   ['p-lessons', 'Lessons'],
 ]

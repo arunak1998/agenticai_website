@@ -9,7 +9,7 @@ The site has two pages, switched with the toggle at the top (state is kept in th
 | Page | URL | What's on it |
 |---|---|---|
 | **01 Agentic AI explained** | `/` | Generative AI vs agent (recorded side-by-side), an interactive diagram that grows from LLM to agent in five stages, a clickable agent anatomy, a step-through ReAct loop, an MCP session walkthrough, an "agent or not?" quiz, and cost and guardrails |
-| **02 My projects** | `/?view=projects` | **MCP CSV Intelligence** and **AI Travel Planner**: architecture explorer, replay of real runs on a timeline, design decisions, real code, run steps, lessons, GitHub links |
+| **02 My projects** | `/?view=projects` | **MCP CSV Intelligence** and **AI Travel Planner**: architecture explorer, replay of real runs on a timeline, design decisions, run steps, lessons, GitHub links |
 
 Direct links: `/?view=projects&project=csv` and `/?view=projects&project=travel`.
 
@@ -23,7 +23,6 @@ Direct links: `/?view=projects&project=csv` and `/?view=projects&project=travel`
 Nothing in the demos is invented:
 
 - `src/data/captured.js` holds timings, token counts, SQL and answers **recorded from real runs** of both projects.
-- `src/data/snippets.js` holds code **extracted from the repositories**, not retyped.
 - The "why sequential tool calls cost more" slider is a labelled **simple model**, not a measurement.
 - The MCP messages are the real shape of a session with the CSV server (abridged).
 
@@ -62,9 +61,9 @@ src/
 ├── App.jsx                  # top bar, page toggle, rail nav, hero
 ├── pages/                   # ConceptsPage, ProjectsPage
 ├── sections/concepts/       # the eight explainer sections, each with a live demo
-├── sections/projects/       # ProjectView: overview, architecture, replay, decisions, code, run
+├── sections/projects/       # ProjectView: overview, architecture, replay, decisions, run
 ├── components/              # FlowDiagram, RunReplay, ui primitives, highlighter
-├── data/                    # agent stages, project definitions, captured real runs, code snippets
+├── data/                    # agent stages, project definitions, captured real runs
 ├── hooks.js                 # useQueryParam, useActiveSection, useClock, useInView, ...
 └── styles.css
 ```

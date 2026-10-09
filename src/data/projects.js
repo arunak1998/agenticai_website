@@ -1,5 +1,4 @@
 import { CAPTURED, TRIP_RUN, DASHBOARD_RUN } from './captured.js'
-import { SNIPPETS } from './snippets.js'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const T = TRIP_RUN
@@ -180,7 +179,6 @@ export const PROJECTS = {
       { title: 'One key, free data sources', body: 'Search (DuckDuckGo), weather (Open-Meteo) and exchange rates need no key, so the only secret is the LLM key. Less setup, fewer ways to break.' },
       { title: 'Search with backend fallback', body: 'Individual search backends fail on different queries. Trying bing, yahoo, yandex, then auto turned 3 empty searches out of 5 into 5 of 5 in testing.' },
     ],
-    code: SNIPPETS.travel,
     run: [
       { title: 'Clone & install', text: 'git clone the repo, create a virtual environment and run pip install -e .' },
       { title: 'Add one key', text: 'Copy .env.example to .env and set LLM_API_KEY. The base URL is optional.' },
@@ -264,7 +262,6 @@ tests/             # 33 tests, no network or key needed`,
       { title: 'Minimal reasoning effort', body: 'Setting the model’s reasoning effort to minimal cut dashboard time from 69 s to 29 s and chat from 16 s to 9 s in measurements, with the same correct answers.' },
       { title: 'Safe by default', body: 'The MCP server binds to 127.0.0.1, secrets live in a git-ignored .env, and the SQL tool is documented as unauthenticated and not for public exposure.' },
     ],
-    code: SNIPPETS.csv,
     run: [
       { title: 'Clone & install', text: 'git clone the repo, create a virtual environment and run pip install -e .' },
       { title: 'Add one key', text: 'Copy .env.example to .env and set LLM_API_KEY. The base URL is optional.' },
