@@ -81,7 +81,6 @@ export default function App() {
       <div className="topbar">
         <a className="brand" href="?view=concepts"><b>✦</b> Agentic AI</a>
         <ViewToggle view={view} onChange={setView} />
-        <a className="gh" href="https://github.com/arunak1998" target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
 
       <nav className="rail" aria-label="Chapters">
