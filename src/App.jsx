@@ -4,6 +4,9 @@ import { CONCEPT_NAV, PROJECT_NAV, REPOS } from './nav.js'
 import { useActiveSection, useQueryParam } from './hooks.js'
 import ConceptsPage from './pages/ConceptsPage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
+import ConceptIndexPage from './pages/ConceptIndexPage.jsx'
+import ConceptDetailPage from './pages/ConceptDetailPage.jsx'
+import { matchRoute } from './routes.js'
 
 const VIEWS = ['concepts', 'projects']
 const CONCEPT_IDS = CONCEPT_NAV.map(([id]) => id)
@@ -27,21 +30,80 @@ const HERO = {
   },
 }
 
+// [id, number, label, short label for small screens, href]
+const TABS = [
+  ['concepts', '01', 'Agentic AI explained', 'Explained', '/'],
+  ['projects', '02', 'My projects', 'Projects', '/?view=projects'],
+  ['agent-concepts', '03', 'Concepts', 'Concepts', '/concepts'],
+]
+
 function ViewToggle({ view, onChange }) {
+  // On the main page, 01 and 02 switch the view in place (with a cross-fade). Everything else is a normal link.
+  const onClick = (id) => (e) => {
+    if (!onChange || id === 'agent-concepts' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    onChange(id)
+  }
   return (
-    <div className="view-toggle" role="tablist" aria-label="Page">
-      <button role="tab" aria-selected={view === 'concepts'} className={view === 'concepts' ? 'on' : ''} onClick={() => onChange('concepts')}>
-        <span>01</span> Agentic AI explained
-      </button>
-      <button role="tab" aria-selected={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => onChange('projects')}>
-        <span>02</span> My projects
-      </button>
+    <nav className="view-toggle" aria-label="Pages">
+      {TABS.map(([id, num, label, short, href]) => (
+        <a key={id} href={href} className={`vt ${view === id ? 'on' : ''}`} aria-current={view === id ? 'page' : undefined} onClick={onClick(id)}>
+          <span className="vt-num">{num}</span>
+          <span className="vt-full">{label}</span>
+          <span className="vt-short">{short}</span>
+        </a>
+      ))}
       <i className={`view-thumb ${view}`} aria-hidden="true" />
+    </nav>
+  )
+}
+
+function Topbar({ brandHref, view, onChange }) {
+  return (
+    <div className="topbar">
+      <a className="brand" href={brandHref}><b>✦</b> Agentic AI</a>
+      <ViewToggle view={view} onChange={onChange} />
     </div>
   )
 }
 
-export default function App() {
+function Footer() {
+  return (
+    <footer>
+      <p>Built by <span className="grad author">Arunkumar Ravichandran</span></p>
+      <p className="muted">From generative AI to agents that act</p>
+    </footer>
+  )
+}
+
+/** /concepts and /concepts/<slug>: each is its own pre-rendered page, so links work on direct open and refresh. */
+function ConceptsSite({ route }) {
+  return (
+    <>
+      <Topbar brandHref="/" view="agent-concepts" />
+      <main className="ac-main">
+        {route.kind === 'concepts' && <ConceptIndexPage />}
+        {route.kind === 'concept' && <ConceptDetailPage concept={route.concept} />}
+        {route.kind === 'notfound' && (
+          <div className="ac-head">
+            <h1>Page not found</h1>
+            <p className="lead">That concept does not exist.</p>
+            <a className="btn big" href="/concepts">See all 25 concepts</a>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+export default function App({ path }) {
+  const route = matchRoute(path)
+  return route.kind === 'main' ? <MainSite /> : <ConceptsSite route={route} />
+}
+
+/** The original two-view page at '/'. */
+function MainSite() {
   const [view, setViewParam] = useQueryParam('view', 'concepts', VIEWS)
   const [project, setProject] = useQueryParam('project', 'travel', PROJECT_IDS)
   const [open, setOpen] = useState(false)
@@ -78,10 +140,7 @@ export default function App() {
     <>
       <div className="progress" style={{ transform: `scaleX(${pct / 100})` }} />
 
-      <div className="topbar">
-        <a className="brand" href="?view=concepts"><b>✦</b> Agentic AI</a>
-        <ViewToggle view={view} onChange={setView} />
-      </div>
+      <Topbar brandHref="?view=concepts" view={view} onChange={setView} />
 
       <nav className="rail" aria-label="Chapters">
         <div className="rail-head"><span className="rail-head-label">Chapter</span><b>✦</b><span className="rail-head-pct">{pct}%</span></div>
@@ -137,10 +196,7 @@ export default function App() {
         {view === 'concepts' ? <ConceptsPage /> : <ProjectsPage project={project} onProject={setProject} />}
       </main>
 
-      <footer>
-        <p>Built by <span className="grad author">Arunkumar Ravichandran</span></p>
-        <p className="muted">From generative AI to agents that act</p>
-      </footer>
+      <Footer />
     </>
   )
 }

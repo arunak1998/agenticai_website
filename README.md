@@ -4,11 +4,12 @@ An interactive website about **Agentic AI**: what it is, how a generative model 
 projects with replays of real runs. It follows the format of the
 [NLP to Generative AI](https://nlpandgenerativeai.vercel.app/) guide (same design language and stack).
 
-The site has two pages, switched with the toggle at the top (state is kept in the URL, so links can be shared):
+The site has three sections, switched with the toggle at the top (state is kept in the URL, so links can be shared):
 
 | Page | URL | What's on it |
 |---|---|---|
 | **01 Agentic AI explained** | `/` | Generative AI vs agent (recorded side-by-side), an interactive diagram that grows from LLM to agent in five stages, a clickable agent anatomy, a step-through ReAct loop, an MCP session walkthrough, an "agent or not?" quiz, and cost and guardrails |
+| **03 Concepts** | `/concepts` | 25 AI agent concepts in 7 stages (Core → Retrieval → Orchestration → State → Evals → Safety → Cost). Each one has its own page at `/concepts/<slug>` (e.g. `/concepts/rag`) with a definition, where it fits in a travel-agent example, a diagram, minimal Python, common mistakes and an interview question |
 | **02 My projects** | `/?view=projects` | **MCP CSV Intelligence** and **AI Travel Planner**: architecture explorer, replay of real runs on a timeline, design decisions, run steps, lessons, GitHub links |
 
 Direct links: `/?view=projects&project=csv` and `/?view=projects&project=travel`.
@@ -37,6 +38,13 @@ client, so crawlers can read it.
 - A tiny syntax highlighter (no library), accessible tabs and switches, keyboard-operable diagrams.
 - Responsive layout with a mobile chapter menu, and `prefers-reduced-motion` support.
 
+## Adding or editing a concept
+
+All 25 concepts live in one file, `src/data/agentConcepts.js`. Both `/concepts` and every `/concepts/<slug>` page are
+rendered from it, and the build writes one pre-rendered HTML file per concept (`dist/concepts/<slug>.html`) with its own
+`<title>` and description for link previews. `vercel.json` turns on `cleanUrls`, so the file is served at
+`/concepts/<slug>` and works when opened directly or refreshed.
+
 ## Run locally
 
 ```bash
@@ -59,11 +67,12 @@ On Vercel: **Add New Project**, import this repository. The framework is detecte
 ```
 src/
 ├── App.jsx                  # top bar, page toggle, rail nav, hero
-├── pages/                   # ConceptsPage, ProjectsPage
+├── routes.js                # path -> page, the list of pre-rendered paths, per-page title and description
+├── pages/                   # ConceptsPage, ProjectsPage, ConceptIndexPage, ConceptDetailPage
 ├── sections/concepts/       # the eight explainer sections, each with a live demo
 ├── sections/projects/       # ProjectView: overview, architecture, replay, decisions, run
 ├── components/              # FlowDiagram, RunReplay, ui primitives, highlighter
-├── data/                    # agent stages, project definitions, captured real runs
+├── data/                    # agent stages, project definitions, captured real runs, agentConcepts.js (the 25 concepts)
 ├── hooks.js                 # useQueryParam, useActiveSection, useClock, useInView, ...
 └── styles.css
 ```
