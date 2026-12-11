@@ -6,6 +6,7 @@ import ConceptsPage from './pages/ConceptsPage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
 import ConceptIndexPage from './pages/ConceptIndexPage.jsx'
 import ConceptDetailPage from './pages/ConceptDetailPage.jsx'
+import SecurityPage, { SecurityCredit } from './pages/SecurityPage.jsx'
 import { matchRoute } from './routes.js'
 
 const VIEWS = ['concepts', 'projects']
@@ -35,12 +36,14 @@ const TABS = [
   ['concepts', '01', 'Agentic AI explained', 'Explained', '/'],
   ['projects', '02', 'My projects', 'Projects', '/?view=projects'],
   ['agent-concepts', '03', 'Concepts', 'Concepts', '/concepts'],
+  ['security', '04', 'Security', 'Security', '/security'],
 ]
+const MAIN_VIEWS = ['concepts', 'projects']
 
 function ViewToggle({ view, onChange }) {
   // On the main page, 01 and 02 switch the view in place (with a cross-fade). Everything else is a normal link.
   const onClick = (id) => (e) => {
-    if (!onChange || id === 'agent-concepts' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+    if (!onChange || !MAIN_VIEWS.includes(id) || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
     e.preventDefault()
     onChange(id)
   }
@@ -76,12 +79,14 @@ function Footer() {
   )
 }
 
-/** /concepts and /concepts/<slug>: each is its own pre-rendered page, so links work on direct open and refresh. */
-function ConceptsSite({ route }) {
+/** /concepts, /concepts/<slug> and /security: each is its own pre-rendered page, so links work on direct open and refresh. */
+function RoutedSite({ route }) {
+  const isSecurity = route.kind === 'security'
   return (
     <>
-      <Topbar brandHref="/" view="agent-concepts" />
+      <Topbar brandHref="/" view={isSecurity ? 'security' : 'agent-concepts'} />
       <main className="ac-main">
+        {isSecurity && <SecurityPage />}
         {route.kind === 'concepts' && <ConceptIndexPage />}
         {route.kind === 'concept' && <ConceptDetailPage concept={route.concept} />}
         {route.kind === 'notfound' && (
@@ -92,14 +97,14 @@ function ConceptsSite({ route }) {
           </div>
         )}
       </main>
-      <Footer />
+      {isSecurity ? <SecurityCredit /> : <Footer />}
     </>
   )
 }
 
 export default function App({ path }) {
   const route = matchRoute(path)
-  return route.kind === 'main' ? <MainSite /> : <ConceptsSite route={route} />
+  return route.kind === 'main' ? <MainSite /> : <RoutedSite route={route} />
 }
 
 /** The original two-view page at '/'. */

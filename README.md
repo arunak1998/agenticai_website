@@ -4,12 +4,13 @@ An interactive website about **Agentic AI**: what it is, how a generative model 
 projects with replays of real runs. It follows the format of the
 [NLP to Generative AI](https://nlpandgenerativeai.vercel.app/) guide (same design language and stack).
 
-The site has three sections, switched with the toggle at the top (state is kept in the URL, so links can be shared):
+The site has four sections, switched with the toggle at the top (state is kept in the URL, so links can be shared):
 
 | Page | URL | What's on it |
 |---|---|---|
 | **01 Agentic AI explained** | `/` | Generative AI vs agent (recorded side-by-side), an interactive diagram that grows from LLM to agent in five stages, a clickable agent anatomy, a step-through ReAct loop, an MCP session walkthrough, an "agent or not?" quiz, and cost and guardrails |
 | **03 Concepts** | `/concepts` | 25 AI agent concepts in 7 stages (Core → Retrieval → Orchestration → State → Evals → Safety → Cost). Each one has its own page at `/concepts/<slug>` (e.g. `/concepts/rag`) with a definition, where it fits in a travel-agent example, a diagram, minimal Python, common mistakes and an interview question |
+| **04 Security** | `/security` | AI Production Security Checklist: starts from the $1 Chevy Tahoe chatbot story, then five layers (Guardrails, Human-in-the-loop, Tracing, Logging, Caching), each with what it is, why it matters, a tickable checklist, a common mistake and tools. Ticks are saved in localStorage when the browser allows it; a sticky ship-ready score and a copy-as-text button |
 | **02 My projects** | `/?view=projects` | **MCP CSV Intelligence** and **AI Travel Planner**: architecture explorer, replay of real runs on a timeline, design decisions, run steps, lessons, GitHub links |
 
 Direct links: `/?view=projects&project=csv` and `/?view=projects&project=travel`.
@@ -72,7 +73,7 @@ src/
 ├── sections/concepts/       # the eight explainer sections, each with a live demo
 ├── sections/projects/       # ProjectView: overview, architecture, replay, decisions, run
 ├── components/              # FlowDiagram, RunReplay, ui primitives, highlighter
-├── data/                    # agent stages, project definitions, captured real runs, agentConcepts.js (the 25 concepts)
+├── data/                    # agent stages, projects, captured runs, agentConcepts.js (25 concepts), security.js (checklist)
 ├── hooks.js                 # useQueryParam, useActiveSection, useClock, useInView, ...
 └── styles.css
 ```
