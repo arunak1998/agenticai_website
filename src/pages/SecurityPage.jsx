@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CHEVY_CHAT, INSTAGRAM, LAYERS, TOTAL_ITEMS, WHY, itemId } from '../data/security.js'
+import { CodeBlock } from '../components/ui.jsx'
+import { CHEVY_CHAT, HOW_TO, INSTAGRAM, LAYERS, REAL_PROJECT, TOTAL_ITEMS, WHY, itemId } from '../data/security.js'
 
 const STORAGE_KEY = 'ai-security-checklist-v1'
 
@@ -117,6 +118,65 @@ function Layer({ layer, number, ticks, onToggle }) {
   )
 }
 
+function RealProject() {
+  const p = REAL_PROJECT
+  return (
+    <section id="real-project" className="sec-real">
+      <div className="kicker">In a real project</div>
+      <h2>We added <span className="grad">tracing + human-in-the-loop</span> to {p.name}</h2>
+      <p className="sec-what">{p.intro}</p>
+      <p className="sec-chevy"><span>Where the human decides</span>{p.moment}</p>
+
+      <ol className="sec-flow" aria-label="How a chat answer flows now">
+        {p.flow.map((step, i) => (
+          <li key={step.title} className={step.human ? 'human' : ''}>
+            <span className="sec-flow-num">{i + 1}</span>
+            <b>{step.title}</b>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="sec-shots">
+        {p.shots.map((shot) => (
+          <figure key={shot.src}>
+            <img src={shot.src} alt={shot.alt} loading="lazy" />
+            <figcaption>{shot.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="sec-note">{p.shotNote}</p>
+
+      <h3>The two decorators</h3>
+      <CodeBlock code={p.code} title="agents/chat.py" />
+      <CodeBlock code={p.wiring} title="web/app.py" />
+
+      <h3>What we checked</h3>
+      <ul className="sec-checked">
+        {p.verified.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+
+      <h3>Files</h3>
+      <dl className="sec-tools">
+        {p.files.map(([file, purpose]) => (
+          <div key={file}><dt><code>{file}</code></dt><dd>{purpose}</dd></div>
+        ))}
+      </dl>
+      <a className="sec-repo" href={p.repo} target="_blank" rel="noreferrer">The project on GitHub →</a>
+
+      <h3 id="how-to">How to add it, project by project</h3>
+      <div className="sec-howto">
+        {HOW_TO.map((item) => (
+          <article key={item.project} className="sec-card">
+            <header><b>{item.project}</b><span className={`sec-status ${item.status.toLowerCase()}`}>{item.status}</span></header>
+            <ol>{item.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function SecurityCredit() {
   return (
     <footer className="sec-credit">
@@ -181,6 +241,10 @@ export default function SecurityPage() {
             </a>
           ))}
         </nav>
+        <a className="sec-real-link" href="#real-project">
+          <b>See it in a real project</b>
+          <em>Tracing and human-in-the-loop, added to MCP CSV Intelligence</em>
+        </a>
         <div className="sec-actions"><CopyButton ticks={ticks} /></div>
       </section>
 
@@ -192,6 +256,8 @@ export default function SecurityPage() {
         <CopyButton ticks={ticks} />
         <button type="button" className="sec-btn ghost" onClick={() => update(new Set())} disabled={ticks.size === 0}>Reset ticks</button>
       </div>
+
+      <RealProject />
     </div>
   )
 }

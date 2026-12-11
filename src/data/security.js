@@ -147,3 +147,99 @@ export const LAYERS = [
 export const itemId = (layerId, index) => `${layerId}-${index}`
 
 export const TOTAL_ITEMS = LAYERS.reduce((sum, layer) => sum + layer.checklist.length, 0)
+
+// ---------- In a real project: tracing + human-in-the-loop added to MCP CSV Intelligence ----------
+
+export const REAL_PROJECT = {
+  name: 'MCP CSV Intelligence',
+  repo: 'https://github.com/arunak1998/mcp-csv-intelligence',
+  intro: 'You chat with a CSV or Excel file: the AI writes SQL, an MCP server runs it on your machine, and the AI can write insights from the result. We added tracing and a human-in-the-loop check to it, as a separate package the app uses through two decorators.',
+  moment: 'Data leaves the machine at one moment only: when a query result goes to the AI for insights. Privacy rules already keep row-level and personal data local. Now a person also has to say yes before anything is sent.',
+  flow: [
+    { title: 'You ask', text: 'A question in plain English.' },
+    { title: 'AI writes SQL', text: 'From the column names and types only. No rows.' },
+    { title: 'MCP runs it', text: 'On your machine. You see the table first.' },
+    { title: 'Privacy rules', text: 'Row-level or personal data never leaves.' },
+    { title: 'You decide', text: 'You see the exact rows, then choose yes or no.', human: true },
+    { title: 'Answer', text: 'Yes: the AI writes insights. No, or no answer in 2 minutes: a summary is written locally.' },
+  ],
+  code: `# src/agent_oversight/ : its own package, imports nothing from the app
+from agent_oversight import ApprovalDenied, needs_approval, traced
+
+@traced("run_sql")                  # each call becomes a span in the trace
+async def run_sql(mcp, timer, dataset, sql): ...
+
+@needs_approval(
+    "Send this query result to the AI so it can write insights",
+    details=results_for_review,     # the exact rows the person sees
+)
+async def send_results_to_llm(llm, audit, question, result):
+    return stream_insights(llm, audit, question, result)
+
+# in the chat pipeline
+try:
+    chunks = await send_results_to_llm(llm, audit, question, result)
+except ApprovalDenied:              # a no, or no answer in time
+    chunks = None                   # -> summary written on this machine`,
+  wiring: `# web app: one trace and one approver per chat request
+with start_trace("chat", exporters), approvals(desk.approver(notify)):
+    async for event in answer_question(...):   # pauses at the approval
+        yield event                             # "approval" event -> browser
+
+# the click: POST /api/approvals/{id}  ->  desk.answer(id, approved)`,
+  shots: [
+    { src: '/img/csv-approval.png', alt: 'Chat answer paused with the card: Send this query result to the AI so it can write insights? with the buttons Send to the AI and Keep it on this machine', caption: 'The chat pauses until you choose. A countdown shows that no answer means no.' },
+    { src: '/img/csv-trace.png', alt: 'Trace waterfall under the answer: load dataset, AI writes SQL, run query, privacy check, your approval, AI insights', caption: 'Each answer has its own trace. The wait for your approval shows in yellow.' },
+  ],
+  shotNote: 'Screenshots from the real app with the sample data. The AI replies were scripted for the capture, so the AI steps show 0 ms.',
+  verified: [
+    '192 automated tests pass. They include approve, reject, timeout, and "no approver means nothing is sent".',
+    'Tested in Chrome at 375 px and 1280 px. A yes gives AI insights; a no gives a local summary with only one AI call.',
+    'Traces reached an OpenTelemetry (OTLP/HTTP) receiver with the right parent spans, and failed steps were marked as errors.',
+    'Traces store step names, timings, counts and decisions. They never store rows, values or error messages.',
+  ],
+  files: [
+    ['src/agent_oversight/tracing.py', 'start_trace, @traced, span, annotate'],
+    ['src/agent_oversight/approval.py', '@needs_approval, approvals(), ApprovalDesk'],
+    ['src/agent_oversight/exporters.py', 'JSON Lines file, optional OpenTelemetry'],
+    ['agents/chat.py', 'steps traced; the approval gate before insights'],
+    ['web/app.py', 'approval events, POST /api/approvals/{id}, traces'],
+    ['web/static/app.js', 'approval card and trace waterfall'],
+  ],
+}
+
+export const HOW_TO = [
+  {
+    project: 'MCP CSV Intelligence',
+    status: 'Done',
+    steps: [
+      'Add the agent_oversight package (3 files, with no new required dependency).',
+      'Put @traced on each step: load dataset, write SQL, run SQL, privacy check, the dashboard planner and every metric query.',
+      'Put @needs_approval on the one function that sends a result to the AI, and catch ApprovalDenied to fall back to a local summary.',
+      'In the web app, wrap each request in start_trace() and approvals(). Stream an “approval” event, and take the click on POST /api/approvals/{id}.',
+      'Show the trace under each answer and append it to traces.jsonl. Set OTEL_EXPORTER_OTLP_ENDPOINT to also send it to Langfuse or Arize Phoenix.',
+    ],
+  },
+  {
+    project: 'AI Travel Planner',
+    status: 'Next',
+    steps: [
+      'Trace the weather call, the 5 parallel searches, each extra tool call by the review agent, write_plan, revise_plan and the token count.',
+      'Ask the person when a plan comes back over budget, before the rewrite: “The plan is 18,600 over. Rewrite it with cheaper choices, or keep it?” The rewrite is a second LLM call and changes the whole plan.',
+      'Optionally, ask before the review agent runs more than a few extra searches, to keep cost under control.',
+      'The planner is synchronous, and Streamlit reruns the script on every click. So the pause has to be a planner event plus st.session_state, or LangGraph interrupt() with a checkpointer. It can’t be an awaited function.',
+      'The searches run in a ThreadPoolExecutor, which does not pass context variables into its threads. Submit each search with contextvars.copy_context().run so its span keeps its parent.',
+    ],
+  },
+  {
+    project: 'Any agent project',
+    status: 'Recipe',
+    steps: [
+      'Draw the pipeline and mark the moments that matter: money spent, data leaving, anything you can’t undo.',
+      'Trace every step first, so you can see where the time, tokens and errors go.',
+      'Put the approval on the function that does the risky thing, not in the UI, so no code path can skip it.',
+      'Fail closed: no approver, a no and a timeout all mean the safe path.',
+      'Show the person exactly what will happen (the rows, the amount, the email), and record their decision in the trace.',
+    ],
+  },
+]

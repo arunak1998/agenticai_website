@@ -475,6 +475,37 @@ a.ac-stage-chip:hover { background: color-mix(in srgb, var(--tone) 24%, transpar
 .sec-tools dt { font-weight: 700; color: #fff; }
 .sec-tools dd { margin: 2px 0 0; color: var(--soft); font-size: .9rem; }
 
+.sec-real-link { display: flex; flex-direction: column; gap: 2px; min-height: 44px; margin-top: 10px; padding: 12px 16px; border-radius: 14px; text-decoration: none;
+  background: #2ecc7114; border: 1px solid #2ecc7155; color: var(--text); }
+.sec-real-link b { color: var(--ok); } .sec-real-link em { font-style: normal; color: var(--soft); font-size: .88rem; }
+.sec-real { padding-top: 72px; scroll-margin-top: 150px; }
+.sec-real h2 { margin-top: 4px; }
+.sec-flow { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.sec-flow li { position: relative; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); }
+.sec-flow li.human { border-color: var(--hi); background: #ffd60a12; }
+.sec-flow li b { display: block; margin: 6px 0 2px; }
+.sec-flow li p { margin: 0; font-size: .88rem; color: var(--soft); }
+.sec-flow-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 700 .75rem var(--mono); background: #ffffff14; }
+.sec-flow li.human .sec-flow-num { background: var(--hi); color: #0b0f1a; }
+.sec-shots { display: grid; gap: 14px; margin-top: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; }
+.sec-shots figure { margin: 0; }
+.sec-shots img { display: block; width: 100%; height: auto; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: #f9f9f7; }
+.sec-shots figcaption { margin-top: 8px; font-size: .88rem; color: var(--soft); }
+.sec-note { font-size: .8rem; color: var(--muted); }
+.sec-checked { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.sec-checked li { position: relative; padding: 10px 14px 10px 40px; border-radius: 12px; background: #2ecc710f; }
+.sec-checked li::before { content: '✓'; position: absolute; left: 14px; top: 10px; color: var(--ok); font-weight: 800; }
+.sec-tools dt code { font-size: .82rem; overflow-wrap: anywhere; }
+.sec-repo { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; color: var(--hi); font-weight: 700; text-decoration: none; }
+.sec-howto { display: grid; gap: 12px; }
+.sec .code-head { padding-block: 0; }
+.sec .code-head button { min-height: 44px; padding: 0 16px; border: 0; }
+.sec-howto header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sec-howto ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--soft); font-size: .92rem; }
+.sec-status { font: 700 .7rem var(--mono); padding: 3px 9px; border-radius: 99px; text-transform: uppercase; letter-spacing: .04em; }
+.sec-status.done { background: #2ecc7126; color: var(--ok); }
+.sec-status.next { background: #ffd60a26; color: var(--hi); }
+.sec-status.recipe { background: #ffffff14; color: var(--soft); }
 .sec-credit { text-align: center; max-width: 1060px; margin: 80px auto 0; padding: 34px 24px 60px; border-top: 1px solid var(--border); color: var(--muted); }
 .sec-credit p { margin: 0 0 6px; font-size: 1.05rem; }
 .sec-credit .author { font-weight: 700; }
